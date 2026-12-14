@@ -86,8 +86,15 @@ def main():
         upload(ftp,installer,script.encode())
         try:
             request=urllib.request.Request(site+'/'+installer,data=b'',headers={'X-Veterisoft-Deploy':token},method='POST')
-            with urllib.request.urlopen(request,timeout=240) as response:
-                result=json.loads(response.read())
+            try:
+                with urllib.request.urlopen(request,timeout=240) as response:
+                    result=json.loads(response.read())
+            except urllib.error.HTTPError as error:
+                try: detail=json.loads(error.read())
+                except (json.JSONDecodeError,UnicodeDecodeError): detail={}
+                stage=detail.get('stage','unknown')
+                if stage not in {'zip_extension','package_verification','extract','bootstrap','migrate','db:seed','view:cache','route:cache','activate'}: stage='unknown'
+                raise ValueError('El hosting detuvo la instalación en la etapa '+stage+'.') from None
             if result.get('status')!='installed': raise ValueError('El hosting no confirmó la instalación.')
             print('Aplicación instalada y migraciones ejecutadas. PHP '+result['php'],flush=True)
             if result.get('php_cli'):
@@ -100,6 +107,9 @@ def main():
         with urllib.request.urlopen(site+'/up',timeout=30) as response:
             if response.status!=200: raise ValueError('Falló la comprobación de salud.')
         print('Comprobación HTTP final correcta.',flush=True)
+        with urllib.request.urlopen(site+'/',timeout=30) as response:
+            if response.status!=200 or b'Veterisoft' not in response.read(): raise ValueError('La landing no respondió como se esperaba.')
+        print('Landing publicada y accesible por HTTPS.',flush=True)
 
 
 if __name__=='__main__':

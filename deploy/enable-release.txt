@@ -1,3 +1,4 @@
 Instalación inicial en veterisoft.cl, usando la cuenta FTP restringida al sitio.
 Los cobros reales y el correo permanecen deshabilitados hasta su configuración.
 2026-12-14 · Preparar administración general y tablas de la aplicación.
+2026-12-14 · Contraseña administrativa actualizada; verificar accesos y completar instalación.

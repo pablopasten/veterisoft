@@ -20,7 +20,7 @@
 <header class="public-header"><a class="brand" href="/"><img class="brand-image" src="{{ asset('assets/brand-logo.png') }}" alt="Veterisoft"></a><nav><a href="/#funciones">Funciones</a><a href="/#planes">Planes</a><a class="button small" href="/contratar">Comenzar</a></nav></header>
 @endif
 <main class="{{ $staff?'workspace':'public-main' }}">
-@if($staff)<header class="topbar"><span class="eyebrow">TU CLÍNICA, CONECTADA</span><span class="topbar-date">{{ now('America/Santiago')->translatedFormat('d M Y') }}</span></header>@endif
+@if($staff)<header class="topbar"><span class="eyebrow">TU CLÍNICA, CONECTADA</span><details class="mobile-user"><summary>Mi cuenta</summary><a href="/{{ $clinic->slug }}/clave">Cambiar contraseña</a><form method="post" action="/{{ $clinic->slug }}/salir">@csrf<button class="text-button">Cerrar sesión</button></form></details><span class="topbar-date">{{ now('America/Santiago')->translatedFormat('d M Y') }}</span></header>@endif
 @if(session('status'))<div class="notice success" role="status">{{ session('status') }}</div>@endif
 @if($errors->any())<div class="notice error" role="alert"><strong>Revisa estos datos:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @if($staff && $clinic->accessState()==='grace')<div class="notice warning">Tu suscripción venció. El acceso se suspenderá el {{ $clinic->paid_until->addHours(72)->setTimezone('America/Santiago')->format('d/m/Y H:i') }}. @if($u->hasRole('admin'))<a href="/{{ $clinic->slug }}/suscripcion">Regularizar pago</a>@endif</div>@endif

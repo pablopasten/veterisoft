@@ -51,6 +51,16 @@ class WebFlowsTest extends TestCase
         $this->doctor->update(['must_change_password'=>true]); $this->actingAs($this->doctor);
         $this->get('/prueba/panel')->assertRedirect('/prueba/clave');
     }
+    public function test_staff_login_and_bad_password(): void {
+        $this->post('/prueba/equipo',['email'=>'vet@example.test','password'=>'WrongPassword123!'])->assertSessionHasErrors('email');
+        $this->post('/prueba/equipo',['email'=>'vet@example.test','password'=>'TestPassword123!'])->assertRedirect('/prueba/panel');
+        $this->assertAuthenticatedAs($this->doctor);
+    }
+    public function test_platform_login_uses_its_own_credentials(): void {
+        config(['veterisoft.platform_email'=>'operator@example.test','veterisoft.platform_password_hash'=>Hash::make('OperatorPassword123!')]);
+        $this->post('/admin/ingresar',['email'=>'operator@example.test','password'=>'OperatorPassword123!'])->assertRedirect('/admin');
+        $this->get('/admin')->assertOk(); $this->assertGuest();
+    }
     public function test_laboratory_module_is_unavailable_in_base_plan(): void {
         $this->clinic->update(['plan_id'=>Plan::where('slug','clinica')->first()->id]);
         $this->actingAs($this->doctor)->get('/prueba/laboratorio')->assertForbidden();
