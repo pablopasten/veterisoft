@@ -48,6 +48,7 @@ Route::prefix('{clinic}')->middleware('clinic')->group(function(){
         Route::post('/pacientes/{id}/antecedentes',[PatientController::class,'antecedents'])->whereNumber('id');
         Route::post('/pacientes/{id}/atenciones',[PatientController::class,'visit'])->whereNumber('id');
         Route::post('/pacientes/{id}/vacunas',[PatientController::class,'vaccination'])->whereNumber('id');
+        Route::post('/atenciones/{id}/anotaciones',[PatientController::class,'addendum'])->whereNumber('id');
         Route::get('/agenda',[AgendaController::class,'index']);
         Route::post('/agenda',[AgendaController::class,'book']);
         Route::post('/agenda/{id}/estado',[AgendaController::class,'state'])->whereNumber('id');

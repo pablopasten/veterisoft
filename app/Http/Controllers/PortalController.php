@@ -14,6 +14,7 @@ class PortalController extends Controller
     }
     public function sendCode(Request $r) {
         abort_if($this->clinic()->accessState()==='suspended',423);
+        abort_unless(config('veterisoft.mail_ready'),503,'El envío de códigos todavía no está disponible. Contacta a tu clínica.');
         $d=$r->validate(['rut'=>'required|string|max:20']);
         $hash=Rut::fingerprint($d['rut'],$this->clinic()->id);
         $challenge=(string)\Illuminate\Support\Str::uuid(); $code=(string)random_int(100000,999999);

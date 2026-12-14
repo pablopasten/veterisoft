@@ -78,4 +78,11 @@ class PatientController extends Controller
         $v=Vaccination::create($d+['pet_id'=>$id,'doctor_id'=>$r->user()->id]); Audit::record('vaccination.created','vaccinations',$v->id);
         return $this->done();
     }
+    public function addendum(Request $r,string $clinic,int $id) {
+        $this->allow($r,'doctor'); $visit=Visit::findOrFail($id);
+        $d=$r->validate(['reason'=>'required|string|min:5|max:1000','content'=>'required|string|max:10000','publish'=>'nullable|boolean']);
+        $a=\App\Models\VisitAddendum::create(['visit_id'=>$id,'doctor_id'=>$r->user()->id,'reason'=>$d['reason'],
+            'content'=>$d['content'],'published_at'=>!empty($d['publish'])?now():null]);
+        Audit::record('visit.addendum','visit_addenda',$a->id); return $this->done('Anotación agregada. El registro original se conserva.');
+    }
 }

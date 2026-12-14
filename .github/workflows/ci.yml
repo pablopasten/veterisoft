@@ -36,7 +36,7 @@ jobs:
       - name: Instalar dependencias
         run: composer install --no-interaction --prefer-dist
       - name: Revisar sintaxis PHP
-        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find app bootstrap config database routes tests scripts -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Ejecutar pruebas
         env:
           APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

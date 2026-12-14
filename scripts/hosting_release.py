@@ -68,6 +68,7 @@ def main():
         for key in ['PLATFORM_EMAIL','PLATFORM_PASSWORD_HASH','MAIL_HOST','MAIL_PORT','MAIL_USERNAME','MAIL_PASSWORD','MAIL_FROM_ADDRESS','FLOW_API_KEY','FLOW_SECRET_KEY']:
             if os.environ.get(key): values[key]=os.environ[key]
         values.update({'MAIL_MAILER':'smtp','MAIL_FROM_NAME':'Veterisoft','FLOW_API_URL':'https://sandbox.flow.cl/api'})
+        values['MAIL_SCHEME']='smtps' if values.get('MAIL_PORT')=='465' else 'smtp'
         # Preserve optional configuration already edited on the hosting.
         preserve=['PLATFORM_EMAIL','PLATFORM_PASSWORD_HASH','MAIL_HOST','MAIL_PORT','MAIL_USERNAME','MAIL_PASSWORD','MAIL_FROM_ADDRESS','FLOW_API_KEY','FLOW_SECRET_KEY','FLOW_API_URL','CHECKOUT_ENABLED']
         old={line.split('=',1)[0]:line.split('=',1)[1] for line in previous.splitlines() if '=' in line and not line.startswith('#')}
@@ -89,6 +90,8 @@ def main():
                 result=json.loads(response.read())
             if result.get('status')!='installed': raise ValueError('El hosting no confirmó la instalación.')
             print('Aplicación instalada y migraciones ejecutadas. PHP '+result['php'],flush=True)
+            if result.get('php_cli'):
+                print('Cron: '+result['php_cli']+' '+result['artisan']+' schedule:run',flush=True)
         finally:
             ftp.delete(installer)
             for path in ['_app/.deploy-token','_app/release.zip','_app/protection-check.txt']:

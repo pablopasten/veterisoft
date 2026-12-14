@@ -5,4 +5,5 @@ return [
     'checkout_enabled'=>(bool)env('CHECKOUT_ENABLED',false),
     'timezone'=>'America/Santiago',
     'platform_email'=>env('PLATFORM_EMAIL'), 'platform_password_hash'=>env('PLATFORM_PASSWORD_HASH'),
+    'mail_ready'=>(bool)env('MAIL_HOST'),
 ];

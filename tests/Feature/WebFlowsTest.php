@@ -87,4 +87,11 @@ class WebFlowsTest extends TestCase
         $this->actingAs($this->doctor)->post('/prueba/documentos',['pet_id'=>$this->pet->id,'kind'=>'attachment','title'=>'Archivo',
             'file'=>UploadedFile::fake()->create('program.php',1,'text/x-php')])->assertSessionHasErrors('file');
     }
+    public function test_addendum_preserves_original_and_publication_boundary(): void {
+        $this->actingAs($this->doctor); $this->context();
+        $v=Visit::create(['pet_id'=>$this->pet->id,'doctor_id'=>$this->doctor->id,'attended_at'=>now(),'reason'=>'Original','diagnosis'=>'Original diagnosis','closed_at'=>now()]);
+        $this->post('/prueba/atenciones/'.$v->id.'/anotaciones',['reason'=>'Corrección documentada','content'=>'Información adicional'])->assertRedirect();
+        $this->context(); $this->assertSame('Original diagnosis',$v->fresh()->diagnosis);
+        $this->assertSame(1,\App\Models\VisitAddendum::count()); $this->assertNull(\App\Models\VisitAddendum::first()->published_at);
+    }
 }

@@ -68,6 +68,10 @@ return new class extends Migration {
             $this->tenant($t); $t->string('name'); $t->unsignedInteger('daily_price')->default(0);
             $t->boolean('active')->default(true); $t->unique(['clinic_id','name']);
         });
+        Schema::create('visit_addenda', function(Blueprint $t) {
+            $this->tenant($t); $this->link($t,'visit_id','visits'); $this->link($t,'doctor_id','users');
+            $t->text('reason'); $t->text('content'); $t->timestamp('published_at')->nullable();
+        });
         Schema::create('admissions', function(Blueprint $t) {
             $this->tenant($t); $this->link($t,'pet_id','pets'); $this->link($t,'doctor_id','users');
             $this->link($t,'bed_id','beds'); $this->link($t,'visit_id','visits',true);
@@ -160,7 +164,7 @@ return new class extends Migration {
     }
     public function down(): void {
         foreach (array_reverse(['plans','clinics','users','tutors','pets','services','schedule_blocks','appointments',
-            'visits','beds','admissions','clinical_entries','products','stock_lots','medical_orders','charges',
+            'visits','beds','visit_addenda','admissions','clinical_entries','products','stock_lots','medical_orders','charges',
             'stock_movements','administrations','account_payments','lab_exams','documents','vaccinations',
             'audit_logs','privacy_requests','subscription_payments','jobs','failed_jobs']) as $table) Schema::dropIfExists($table);
     }

@@ -17,8 +17,13 @@ class FlowService
         $url=rtrim(config('veterisoft.flow_url'),'/').'/'.$path;
         abort_unless(in_array(parse_url($url,PHP_URL_HOST),['sandbox.flow.cl','www.flow.cl']),500);
         $client=Http::acceptJson()->timeout(20)->connectTimeout(8);
-        $response=$method==='GET'?$client->retry(2,300)->get($url,$params):$client->asForm()->post($url,$params);
-        $response->throw(); return $response->json();
+        try {
+            $response=$method==='GET'?$client->retry(2,300)->get($url,$params):$client->asForm()->post($url,$params);
+            $response->throw(); return $response->json();
+        } catch(\Throwable $error) {
+            \Illuminate\Support\Facades\Log::warning('Flow no disponible',['operation'=>$path,'category'=>get_class($error)]);
+            abort(503,'No fue posible verificar el pago con Flow. Reintenta más tarde.');
+        }
     }
     public function checkout(Clinic $clinic,Plan $plan,int $months): string {
         abort_unless(config('veterisoft.checkout_enabled'),503,'La contratación todavía no está habilitada.');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 ini_set('display_errors','0');
+set_time_limit(180);
 $token=$_SERVER['HTTP_X_VETERISOFT_DEPLOY']??'';
 if($_SERVER['REQUEST_METHOD']!=='POST' || !hash_equals('__DEPLOY_TOKEN_HASH__',hash('sha256',$token))) {
     http_response_code(404); exit('{"error":"not_found"}');
@@ -36,6 +37,7 @@ try {
     foreach(['bootstrap/cache','storage/app/private','storage/framework/cache/data','storage/framework/sessions','storage/framework/views','storage/logs'] as $dir) {
         if(!is_dir($private.'/'.$dir)) mkdir($private.'/'.$dir,0755,true);
     }
+    $bufferLevel=ob_get_level(); ob_start();
     define('LARAVEL_START',microtime(true)); require $private.'/vendor/autoload.php';
     $app=require $private.'/bootstrap/app.php';
     $kernel=$app->make(\Illuminate\Contracts\Console\Kernel::class); $kernel->bootstrap();
@@ -45,8 +47,11 @@ try {
     $index=$zip->getFromName('index.php'); $zip->close();
     if(file_put_contents(__DIR__.'/index.php',$index)===false) throw new RuntimeException('No se pudo activar la aplicación.');
     @unlink($private.'/.deploy-token'); @unlink($zipPath);
-    echo json_encode(['status'=>'installed','php'=>PHP_VERSION]);
+    while(ob_get_level()>$bufferLevel) ob_end_clean();
+    $cli=PHP_BINDIR.'/php';
+    echo json_encode(['status'=>'installed','php'=>PHP_VERSION,'artisan'=>$private.'/artisan','php_cli'=>is_file($cli)?$cli:null]);
 } catch(Throwable $e) {
+    if(isset($bufferLevel)) while(ob_get_level()>$bufferLevel) ob_end_clean();
     http_response_code(500);
     // Never expose exception traces, SQL, tokens or environment configuration.
     echo json_encode(['error'=>'installation_failed','category'=>get_class($e)]);
