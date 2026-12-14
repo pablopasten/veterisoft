@@ -1,0 +1,29 @@
+name: Verificar sitio publicado
+on:
+  workflow_run:
+    workflows: ['Instalar Veterisoft']
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preparar navegador de comprobación
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vs-preview" playwright@1.66.0 --no-audit --no-fund
+          "$RUNNER_TEMP/vs-preview/node_modules/.bin/playwright" install chromium
+      - name: Comprobar sitio público sin credenciales
+        run: NODE_PATH="$RUNNER_TEMP/vs-preview/node_modules" node scripts/verify_public.cjs
+      - name: Capturas de escritorio y móvil
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-screenshots
+          path: screenshots/
+          retention-days: 7
