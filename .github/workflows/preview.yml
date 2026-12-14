@@ -1,6 +1,8 @@
 name: Verificar sitio publicado
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/verify_public.cjs', '.github/workflows/preview.yml']
   workflow_run:
     workflows: ['Instalar Veterisoft']
     types: [completed]
@@ -8,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

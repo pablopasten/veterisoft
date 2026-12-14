@@ -31,7 +31,9 @@ const assert=require('node:assert/strict');
         assert.ok(image.headers()['content-type'].startsWith('image/'));
       }
       await page.locator('.comparison-scroll').evaluate(element=>{element.scrollLeft=element.scrollWidth;});
-      assert.equal(await page.locator('html').evaluate(e=>e.scrollWidth>innerWidth+2),false);
+      const layout=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,
+        outside:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+2 && !e.closest('.comparison-scroll')).map(e=>({tag:e.tagName,class:e.className,right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)})).slice(0,15)}));
+      assert.equal(layout.documentWidth>layout.width+2,false,JSON.stringify(layout));
       await page.locator('.comparison-scroll').evaluate(element=>{element.scrollLeft=0;});
       await page.evaluate(()=>window.scrollTo(0,0));
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
