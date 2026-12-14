@@ -26,5 +26,16 @@ const assert=require('node:assert/strict');
       await page.close();
     }
     console.log('Landing y acceso administrativo verificados en escritorio y móvil; configuración privada bloqueada.');
+    if(process.env.PLATFORM_EMAIL && process.env.PLATFORM_PASSWORD){
+      const page=await browser.newPage();
+      await page.goto('https://veterisoft.cl/admin/ingresar',{waitUntil:'networkidle'});
+      await page.locator('input[name=email]').fill(process.env.PLATFORM_EMAIL);
+      await page.locator('input[name=password]').fill(process.env.PLATFORM_PASSWORD);
+      // No screenshots or traces after entering credentials or opening private administration.
+      await Promise.all([page.waitForURL('https://veterisoft.cl/admin',{timeout:15000}),page.getByRole('button',{name:'Ingresar →',exact:true}).click()]);
+      await page.locator('form[action="/admin/salir"] button').click();
+      await page.close();
+      console.log('Inicio y cierre de sesión de administración general comprobados en el hosting.');
+    }else{throw new Error('Faltan credenciales para verificar el acceso de administración.');}
   }finally{await browser.close();}
 })().catch(error=>{console.error(error.message);process.exitCode=1;});
