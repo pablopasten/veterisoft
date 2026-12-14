@@ -1,0 +1,34 @@
+name: Hosting FTPS
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operación (primero usar comprobar)
+        type: choice
+        options:
+          - comprobar
+          - desplegar
+        default: comprobar
+permissions:
+  contents: read
+concurrency:
+  group: hosting-production
+  cancel-in-progress: false
+jobs:
+  ftps:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Comprobar o desplegar por FTPS
+        env:
+          FTPS_HOST: ftp.kveo.cl
+          FTPS_PORT: '21'
+          FTPS_USERNAME: ${{ secrets.FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: '/'
+          FTPS_OPERATION: ${{ inputs.operation }}
+        run: python3 scripts/hosting_ftps.py
