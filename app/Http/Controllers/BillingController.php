@@ -5,17 +5,16 @@ use App\Services\FlowService;
 use App\Support\ClinicContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class BillingController extends Controller
 {
     public function register(Request $r) { return view('register',['plans'=>Plan::where('active',true)->get()]); }
     public function create(Request $r,FlowService $flow) {
         abort_unless(config('veterisoft.checkout_enabled'),503,'La contratación todavía no está habilitada.');
-        $reserved=['admin','flow','up','contratar','privacidad','terminos','assets','_app','storage','api','login','register','health'];
-        $d=$r->validate(['name'=>'required|string|max:120','slug'=>['required','regex:/^[a-z][a-z0-9-]{2,59}$/',Rule::notIn($reserved),'unique:clinics,slug'],
+        \App\Support\ClinicAddress::prepare($r);
+        $d=$r->validate(['name'=>'required|string|max:120','slug'=>\App\Support\ClinicAddress::rules(),
             'email'=>'required|email|max:180','admin_name'=>'required|string|max:120','password'=>'required|string|min:12|max:200|confirmed',
-            'plan_id'=>'required|integer','months'=>'required|in:1,12','accept_terms'=>'accepted']);
+            'plan_id'=>'required|integer','months'=>'required|in:1,12','accept_terms'=>'accepted'],\App\Support\ClinicAddress::messages());
         $plan=Plan::where('active',true)->findOrFail($d['plan_id']);
         $clinic=DB::transaction(function()use($d,$plan){
             $c=Clinic::create(['plan_id'=>$plan->id,'name'=>$d['name'],'slug'=>$d['slug'],'email'=>strtolower($d['email'])]);

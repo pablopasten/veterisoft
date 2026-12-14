@@ -3,7 +3,6 @@ namespace App\Http\Controllers;
 use App\Models\{Clinic,Plan,User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Hash,DB};
-use Illuminate\Validation\Rule;
 class PlatformController extends Controller
 {
     private function access(Request $r): void {
@@ -38,9 +37,10 @@ class PlatformController extends Controller
     }
     public function provision(Request $r) {
         $this->access($r);
-        $d=$r->validate(['name'=>'required|string|max:120','slug'=>['required','regex:/^[a-z][a-z0-9-]{2,59}$/',Rule::notIn(['admin','flow','up','contratar','privacidad','terminos','assets','storage','api','login','register','health']),'unique:clinics,slug'],
+        \App\Support\ClinicAddress::prepare($r);
+        $d=$r->validate(['name'=>'required|string|max:120','slug'=>\App\Support\ClinicAddress::rules(),
             'email'=>'required|email|max:180','admin_name'=>'required|string|max:120','password'=>'required|string|min:12|max:200','plan_id'=>'required|integer',
-            'reason'=>'required|string|min:10|max:300','days'=>'required|integer|min:1|max:365']);
+            'reason'=>'required|string|min:10|max:300','days'=>'required|integer|min:1|max:365'],\App\Support\ClinicAddress::messages());
         Plan::where('active',true)->findOrFail($d['plan_id']);
         DB::transaction(function()use($d){
             $clinic=Clinic::create(['plan_id'=>$d['plan_id'],'name'=>$d['name'],'slug'=>$d['slug'],'email'=>strtolower($d['email']),

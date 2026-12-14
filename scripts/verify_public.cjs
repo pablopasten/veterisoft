@@ -33,6 +33,20 @@ const assert=require('node:assert/strict');
       await page.locator('input[name=password]').fill(process.env.PLATFORM_PASSWORD);
       // No screenshots or traces after entering credentials or opening private administration.
       await Promise.all([page.waitForURL('https://veterisoft.cl/admin',{timeout:15000}),page.getByRole('button',{name:'Ingresar →',exact:true}).click()]);
+      await page.getByText('Activar una clínica de forma administrativa',{exact:true}).click();
+      const form=page.locator('form[action="/admin/clinicas"]');
+      await form.locator('[name=name]').fill('Clínica de Pruebas');
+      await form.locator('[name=slug]').fill('');
+      await page.getByText('Tu portal: veterisoft.cl/clinica-de-pruebas',{exact:true}).waitFor({state:'visible'});
+      await form.locator('[name=slug]').fill('admin');
+      await form.locator('[name=admin_name]').fill('Verificación');
+      await form.locator('[name=email]').fill('validation@example.test');
+      await form.locator('[name=password]').fill(require('node:crypto').randomBytes(18).toString('hex'));
+      await form.locator('[name=reason]').fill('Comprobación de validación de dirección reservada');
+      // Reserved address is rejected before insertion: this check creates no live clinic.
+      await form.getByRole('button',{name:'Crear clínica y administrador',exact:true}).click();
+      await page.getByText('Esa dirección está reservada. Elige otra para la clínica.',{exact:true}).waitFor({state:'visible'});
+      console.log('Formulario de clínicas: dirección automática y validación en español comprobadas sin crear registros.');
       await page.locator('form[action="/admin/salir"] button').click();
       await page.close();
       console.log('Inicio y cierre de sesión de administración general comprobados en el hosting.');

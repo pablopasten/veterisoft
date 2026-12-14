@@ -7,7 +7,7 @@ if not (root/'vendor/autoload.php').is_file():
     raise SystemExit('Faltan las dependencias de producción: ejecutar composer install primero.')
 target=root/'dist'
 target.mkdir(exist_ok=True)
-private_dirs=['app','bootstrap','config','database','resources','routes','vendor']
+private_dirs=['app','bootstrap','config','database','resources','routes','lang','vendor']
 with ZipFile(target/'veterisoft-release.zip','w',ZIP_DEFLATED) as archive:
     for directory in private_dirs:
         for path in sorted((root/directory).rglob('*')):

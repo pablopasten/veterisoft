@@ -32,3 +32,18 @@ document.querySelectorAll('[data-schedule]').forEach(editor=>{
   editor.querySelector('[data-add]').addEventListener('click',()=>add());editor.closest('form').addEventListener('submit',sync);
 });
 document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',event=>{if(!window.confirm(form.dataset.confirm))event.preventDefault();}));
+
+document.querySelectorAll('[data-clinic-registration]').forEach(form=>{
+  const name=form.querySelector('[name=name]'),address=form.querySelector('[name=slug]'),preview=form.querySelector('[data-clinic-address-preview]');
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  const show=()=>{
+    let value=address.value.trim();
+    if(/^https?:\/\//i.test(value)||/^(www\.)?veterisoft\.cl\//i.test(value)){
+      try{value=new URL(/^https?:/i.test(value)?value:'https://'+value).pathname.replace(/^\/|\/$/g,'');value=decodeURIComponent(value);}catch{}
+    }
+    const automatic=!value;value=normalize(value||name.value);
+    if(automatic && value){if(!/^[a-z]/.test(value)||value.length<3)value='clinica-'+value;value=value.slice(0,60).replace(/-+$/g,'');}
+    preview.textContent=value?'Tu portal: veterisoft.cl/'+value:'';
+  };
+  name.addEventListener('input',show);address.addEventListener('input',show);show();
+});
