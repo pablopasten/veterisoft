@@ -1,0 +1,16 @@
+name: Diagnosticar certificado FTPS
+on:
+  push:
+    paths:
+      - '.github/workflows/diagnose-ftps.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificado:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Leer nombres del certificado publico sin autenticar
+        run: |
+          timeout 20 openssl s_client -starttls ftp -connect ftp.veterisoft.cl:21 -servername ftp.veterisoft.cl </dev/null 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
