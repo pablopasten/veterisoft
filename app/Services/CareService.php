@@ -54,7 +54,7 @@ class CareService
             }
             $lot=StockLot::whereKey($lotId)->lockForUpdate()->firstOrFail();
             $this->require($quantity>0 && $quantity<=100000,'Cantidad inválida.');
-            $this->require(!$lot->expires_at || !$lot->expires_at->lt(today()),'El lote está vencido.');
+            $this->require(!$lot->expires_at || $lot->expires_at->toDateString()>=now(config('veterisoft.timezone'))->toDateString(),'El lote está vencido.');
             $this->require((int)round((float)$lot->quantity*1000)>=(int)round($quantity*1000),'Stock insuficiente.');
             $product=\App\Models\Product::whereKey($lot->product_id)->where('active',true)->firstOrFail();
             $charge=$this->addCharge($admission,$product->name,$quantity,$product->sale_price,$key,$actor);

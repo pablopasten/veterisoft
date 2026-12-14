@@ -33,6 +33,7 @@ jobs:
           vendor/bin/phpunit
           php artisan view:cache
           php artisan route:cache
+          python3 -m unittest discover -s tests/deployment
       - name: Preparar paquete de producción
         run: |
           composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader

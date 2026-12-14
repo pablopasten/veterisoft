@@ -52,6 +52,8 @@ jobs:
         run: |
           php artisan view:cache
           php artisan route:list --except-vendor
+      - name: Validar paquete de instalación
+        run: python3 -m unittest discover -s tests/deployment
       - name: Guardar dependencias resueltas
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -9,8 +9,9 @@ class AgendaController extends Controller
     public function index(Request $r) {
         $this->allow($r,'admin','doctor','assistant','technician');
         $d=$r->validate(['date'=>'nullable|date_format:Y-m-d']); $date=$d['date']??now(config('veterisoft.timezone'))->toDateString();
-        $start=\Carbon\CarbonImmutable::parse($date,config('veterisoft.timezone'))->startOfDay()->utc();
-        return view('agenda',['appointments'=>Appointment::whereBetween('starts_at',[$start,$start->addDay()->subSecond()])->orderBy('starts_at')->get(),
+        $day=\Carbon\CarbonImmutable::parse($date,config('veterisoft.timezone'))->startOfDay();
+        $start=$day->utc(); $end=$day->addDay()->utc();
+        return view('agenda',['appointments'=>Appointment::where('starts_at','>=',$start)->where('starts_at','<',$end)->orderBy('starts_at')->get(),
             'doctors'=>User::where('clinic_id',$this->clinic()->id)->where('active',true)->get()->filter(fn($u)=>$u->hasRole('doctor')),
             'services'=>Service::all(),'date'=>$date,'pets'=> $r->filled('rut')
                 ? Pet::whereIn('tutor_id',\App\Models\Tutor::where('rut_hash',\App\Support\Rut::fingerprint($r->string('rut')->toString(),$this->clinic()->id))->select('id'))->get()

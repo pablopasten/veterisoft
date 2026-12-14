@@ -3,6 +3,8 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root=Path(__file__).resolve().parent.parent
+if not (root/'vendor/autoload.php').is_file():
+    raise SystemExit('Faltan las dependencias de producción: ejecutar composer install primero.')
 target=root/'dist'
 target.mkdir(exist_ok=True)
 private_dirs=['app','bootstrap','config','database','resources','routes','vendor']
@@ -13,6 +15,7 @@ with ZipFile(target/'veterisoft-release.zip','w',ZIP_DEFLATED) as archive:
             if path.is_symlink() or not path.is_file(): continue
             if any(part.startswith('.env') or part in {'.git','node_modules','__pycache__'} for part in relative.parts): continue
             if relative.parts[:2]==('bootstrap','cache'): continue
+            if path.suffix in {'.sqlite','.sqlite3'}: continue
             archive.write(path,'_app/'+relative.as_posix())
     for name in ['artisan','composer.json','composer.lock']:
         if (root/name).exists(): archive.write(root/name,'_app/'+name)
