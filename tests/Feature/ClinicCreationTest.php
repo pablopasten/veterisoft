@@ -59,4 +59,13 @@ class ClinicCreationTest extends TestCase
             ->assertRedirect('https://sandbox.flow.cl/checkout')->assertSessionHasNoErrors();
         $this->assertDatabaseHas('clinics',['slug'=>'clinica-de-pruebas','status'=>'pending']);
     }
+
+    public function test_provision_accepts_string_values_from_a_real_html_form(): void {
+        $data=$this->data(['days'=>'7','plan_id'=>(string)Plan::first()->id]);
+        $this->withoutExceptionHandling();
+        $this->withSession(['platform_verified_at'=>time()])
+            ->post('/admin/clinicas',$data,['Content-Type'=>'application/x-www-form-urlencoded'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('clinics',['slug'=>'clinica-de-pruebas','status'=>'active']);
+    }
 }
