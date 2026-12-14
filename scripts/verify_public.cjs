@@ -9,6 +9,7 @@ const assert=require('node:assert/strict');
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
       const errors=[];page.on('pageerror',error=>errors.push(error.name));
       const response=await page.goto('https://veterisoft.cl/',{waitUntil:'networkidle'});
+      await page.locator('h1').waitFor({state:'visible',timeout:15000});
       console.log('Página pública: '+response.status()+' · '+await page.title()+' · '+page.url());
       await page.screenshot({path:'screenshots/landing-'+name+'.png',fullPage:true});
       assert.equal(response.status(),200);

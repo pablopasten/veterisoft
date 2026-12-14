@@ -32,13 +32,14 @@ $admissions=collect([
     $object(['id'=>3,'pet'=>$object(['name'=>'Bruno','species'=>'Canino']),'bed'=>$object(['name'=>'Canil 03']),'doctor'=>$object(['name'=>'Dra. Camila Ejemplo']),'admitted_at'=>$time('06:15'),'discharged_at'=>null]),
 ]);
 $render = function(string $name, string $view, array $data, bool $staff)use($app,$clinic,$user,$destination){
-    $request=Request::create('http://127.0.0.1:8791/clinica-ejemplo/'.($staff?'panel':'mis-mascotas'));
+    $request=Request::create('http://127.0.0.1:8791/clinica-ejemplo/'.($staff?($name==='hospital'?'hospitalizacion':'panel'):'mis-mascotas'));
     $request->setLaravelSession($app['session']->driver());
     $app->instance('request',$request);
     $app['url']->forceRootUrl('http://127.0.0.1:8791');
     if($staff) $app['auth']->guard()->setUser($user); else $app['auth']->guard()->forgetUser();
     $app['view']->share('errors',new ViewErrorBag());
     $html=view($view,array_merge(['clinic'=>$clinic],$data))->render();
+    $html=str_replace('http://127.0.0.1:8791/clinica-ejemplo','https://veterisoft.cl/clinica-ejemplo',$html);
     file_put_contents($destination.'/'.$name.'.html',$html);
 };
 $render('dashboard','dashboard',['today'=>8,'patients'=>128,'hospitalized'=>3,'pending_exams'=>4,
