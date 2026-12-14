@@ -44,7 +44,7 @@ class PlatformController extends Controller
         Plan::where('active',true)->findOrFail($d['plan_id']);
         DB::transaction(function()use($d){
             $clinic=Clinic::create(['plan_id'=>$d['plan_id'],'name'=>$d['name'],'slug'=>$d['slug'],'email'=>strtolower($d['email']),
-                'status'=>'active','paid_until'=>now()->addDays($d['days']),'settings'=>['manual_activation_reason'=>$d['reason'],'manually_activated_at'=>now()->toIso8601String()]]);
+                'status'=>'active','paid_until'=>now()->addDays((int) $d['days']),'settings'=>['manual_activation_reason'=>$d['reason'],'manually_activated_at'=>now()->toIso8601String()]]);
             $user=new User(['name'=>$d['admin_name'],'email'=>strtolower($d['email']),'password'=>$d['password'],'roles'=>['admin'],'must_change_password'=>true]);
             $user->clinic_id=$clinic->id; $user->save();
             app(\App\Support\ClinicContext::class)->set($clinic);
