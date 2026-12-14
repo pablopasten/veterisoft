@@ -1,0 +1,32 @@
+name: Pruebas Veterisoft
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md', '.github/workflows/diagnose-ftps.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_sqlite, pdo_mysql, intl, gd, zip
+          tools: composer:v2
+          coverage: none
+      - name: Preparar carpetas
+        run: mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist
+      - name: Revisar sintaxis PHP
+        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Ejecutar pruebas
+        env:
+          APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: vendor/bin/phpunit

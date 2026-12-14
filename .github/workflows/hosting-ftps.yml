@@ -1,8 +1,5 @@
 name: Hosting FTPS
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/hosting-ftps.yml', 'scripts/hosting_ftps.py']
   workflow_dispatch:
     inputs:
       operation:
@@ -28,10 +25,10 @@ jobs:
           persist-credentials: false
       - name: Comprobar o desplegar por FTPS
         env:
-          FTPS_HOST: s480.v2nets.com
+          FTPS_HOST: ftp.kveo.cl
           FTPS_PORT: '21'
-          FTPS_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTPS_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTPS_REMOTE_DIR: '/'
-          FTPS_OPERATION: ${{ inputs.operation || 'comprobar' }}
+          FTPS_USERNAME: ${{ secrets.FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: ${{ vars.FTPS_REMOTE_DIR }}
+          FTPS_OPERATION: ${{ inputs.operation }}
         run: python3 scripts/hosting_ftps.py
