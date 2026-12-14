@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class LabController extends Controller
 {
     private function access(Request $r): void { $this->allow($r,'doctor','laboratorist'); abort_unless($this->clinic()->plan->laboratory,403); }
-    public function index(Request $r) { $this->access($r); return view('laboratory',['exams'=>LabExam::latest()->limit(100)->get()]); }
+    public function index(Request $r) { $this->access($r); return view('laboratory',['exams'=>LabExam::latest()->limit(100)->get(),'pets'=>Pet::orderBy('name')->get()]); }
     public function requestExam(Request $r) {
         $this->access($r); $this->allow($r,'doctor');
         $d=$r->validate(['pet_id'=>'required|integer','visit_id'=>'nullable|integer','admission_id'=>'nullable|integer',
@@ -51,6 +51,7 @@ class LabController extends Controller
             $doc=Document::where('exam_id',$id)->orderByDesc('version')->firstOrFail();
             $doc->update(['published_at'=>now()]); $e->update(['status'=>'published','published_at'=>now()]);
             Audit::record('exam.published','lab_exams',$id,['version'=>$doc->version]);
+            \App\Services\Notifications::pet($e->pet_id,'Resultado disponible','Hay un resultado de examen publicado en el portal de tu clínica.');
         }); return $this->done('Resultado publicado para el tutor.');
     }
 }

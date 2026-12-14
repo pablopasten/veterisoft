@@ -10,7 +10,7 @@ class HospitalController extends Controller
     public function index(Request $r) {
         $this->allow($r,'admin','doctor','assistant','technician');
         return view('hospital.index',['admissions'=>Admission::latest()->limit(100)->get(),
-            'beds'=>Bed::where('active',true)->get(),'doctors'=>User::where('clinic_id',$this->clinic()->id)->where('active',true)->get()->filter(fn($u)=>$u->hasRole('doctor'))]);
+            'beds'=>Bed::where('active',true)->get(),'pets'=>Pet::where('active',true)->orderBy('name')->get(),'doctors'=>User::where('clinic_id',$this->clinic()->id)->where('active',true)->get()->filter(fn($u)=>$u->hasRole('doctor'))]);
     }
     public function admit(Request $r,CareService $service) {
         $this->allow($r,'doctor');

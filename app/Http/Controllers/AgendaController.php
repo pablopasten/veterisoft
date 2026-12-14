@@ -12,7 +12,9 @@ class AgendaController extends Controller
         $start=\Carbon\CarbonImmutable::parse($date,config('veterisoft.timezone'))->startOfDay()->utc();
         return view('agenda',['appointments'=>Appointment::whereBetween('starts_at',[$start,$start->addDay()->subSecond()])->orderBy('starts_at')->get(),
             'doctors'=>User::where('clinic_id',$this->clinic()->id)->where('active',true)->get()->filter(fn($u)=>$u->hasRole('doctor')),
-            'services'=>Service::all(),'date'=>$date]);
+            'services'=>Service::all(),'date'=>$date,'pets'=> $r->filled('rut')
+                ? Pet::whereIn('tutor_id',\App\Models\Tutor::where('rut_hash',\App\Support\Rut::fingerprint($r->string('rut')->toString(),$this->clinic()->id))->select('id'))->get()
+                : Pet::where('active',true)->latest()->limit(100)->get()]);
     }
     public function slots(Request $r,AgendaService $service) {
         $r->validate(['doctor_id'=>'required|integer','service_id'=>'required|integer','date'=>'required|date_format:Y-m-d']);

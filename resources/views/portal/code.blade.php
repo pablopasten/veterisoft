@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Verifica tu acceso')
+@section('content')<section class="auth-shell"><div class="auth-card">@include('partials.clinic-brand')<h1>Revisa tu correo.</h1><p>Ingresa el código de seis dígitos. Es válido por diez minutos.</p><form method="post">@csrf<label>Código de acceso<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><button class="button full">Ver mis mascotas →</button></form><a class="subtle-link" href="/{{ $clinic->slug }}">Solicitar un código nuevo</a><p style="font-size:11px;margin-top:20px">Si no recibes el código, revisa spam o contacta a la clínica para actualizar tu correo.</p></div></section>@endsection

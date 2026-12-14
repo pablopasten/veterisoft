@@ -42,6 +42,7 @@ class AgendaService
                 'starts_at'=>$at,'ends_at'=>$at->addMinutes($service->duration_minutes),'reason'=>$reason,
                 'status'=>(app(ClinicContext::class)->clinic()->settings['approve_bookings'] ?? false)?'pending':'confirmed']);
             Audit::record('appointment.booked','appointments',$appointment->id);
+            Notifications::pet($petId,'Reserva de hora','Tu reserva quedó registrada para '.$at->setTimezone(config('veterisoft.timezone'))->format('d/m/Y H:i').'. Estado: '.$appointment->status.'.');
             return $appointment;
         });
     }

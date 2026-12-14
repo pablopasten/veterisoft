@@ -72,6 +72,7 @@ return new class extends Migration {
             $this->tenant($t); $this->link($t,'pet_id','pets'); $this->link($t,'doctor_id','users');
             $this->link($t,'bed_id','beds'); $this->link($t,'visit_id','visits',true);
             $t->dateTime('admitted_at'); $t->dateTime('discharged_at')->nullable();
+            $t->unsignedInteger('daily_price')->default(0);
             $t->text('reason'); $t->text('diagnosis')->nullable(); $t->text('discharge_summary')->nullable();
             $t->text('home_instructions')->nullable(); $t->timestamp('published_at')->nullable();
             $t->index(['clinic_id','discharged_at']);

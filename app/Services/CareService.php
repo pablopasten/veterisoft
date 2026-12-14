@@ -17,7 +17,7 @@ class CareService
             $this->require($doctor->hasRole('doctor'),'El responsable debe ser médico.');
             $this->require(!Admission::where('pet_id',$pet->id)->whereNull('discharged_at')->exists(),'El paciente ya está hospitalizado.');
             $this->require(!Admission::where('bed_id',$bed->id)->whereNull('discharged_at')->exists(),'La cama o canil está ocupado.');
-            $admission=Admission::create($data+['admitted_at'=>now()]);
+            $admission=Admission::create($data+['admitted_at'=>now(),'daily_price'=>$bed->daily_price]);
             Audit::record('admission.created','admissions',$admission->id);
             return $admission;
         });
@@ -95,7 +95,7 @@ class CareService
             $bed=Bed::whereKey($admission->bed_id)->lockForUpdate()->firstOrFail();
             // Fracciones de 24 horas se cobran como un día; regla visible antes de confirmar.
             $days=max(1,(int)ceil($admission->admitted_at->diffInSeconds(CarbonImmutable::now())/86400));
-            if($bed->daily_price>0) $this->addCharge($admission,'Estadía hospitalaria (días)',$days,$bed->daily_price,$key,$actor);
+            if($admission->daily_price>0) $this->addCharge($admission,'Estadía hospitalaria (días)',$days,$admission->daily_price,$key,$actor);
             $admission->fill($data); $admission->discharged_at=now(); $admission->save();
             MedicalOrder::where('admission_id',$admissionId)->update(['active'=>false]);
             Audit::record('admission.discharged','admissions',$admissionId,['days'=>$days]);

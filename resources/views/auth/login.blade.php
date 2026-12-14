@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Acceso del equipo')
+@section('content')<section class="auth-shell"><div class="auth-card">@include('partials.clinic-brand')<span class="eyebrow">ACCESO DEL EQUIPO</span><h1>Bienvenido de vuelta.</h1><p>Ingresa con la cuenta que te asignó esta clínica.</p><form method="post">@csrf<label>Correo<input name="email" type="email" autocomplete="username" value="{{ old('email') }}" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="button full">Ingresar al equipo →</button></form><a class="subtle-link" href="/{{ $clinic->slug }}">Soy tutor de una mascota</a></div></section>@endsection

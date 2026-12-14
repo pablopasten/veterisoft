@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title','Cambiar contraseña')
+@section('content')<section class="panel narrow"><h1>Tu contraseña personal</h1><p>Si ingresaste con una clave temporal, debes cambiarla para continuar.</p><form method="post">@csrf<label>Contraseña actual<input type="password" name="current_password" autocomplete="current-password" required></label><label>Nueva contraseña<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><small>Al menos 12 caracteres, mayúsculas, minúsculas y números.</small><label>Repetir nueva contraseña<input type="password" name="password_confirmation" autocomplete="new-password" required></label><button class="button">Guardar contraseña</button></form></section>@endsection

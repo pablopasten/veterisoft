@@ -1,0 +1,1 @@
+<div class="clinic-brand">@if($clinic->logo_path)<img src="/{{ $clinic->slug }}/logo" alt="Logo de {{ $clinic->name }}">@else<span class="clinic-initial">{{ mb_substr($clinic->name,0,1) }}</span>@endif<strong>{{ $clinic->name }}</strong></div>
