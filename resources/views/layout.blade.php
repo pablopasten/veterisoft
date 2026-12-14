@@ -3,7 +3,7 @@
 <body>
 @php($staff = isset($clinic) && auth()->check() && auth()->user()->clinic_id===$clinic->id)
 @if($staff)
-<aside class="sidebar"><a class="brand" href="/{{ $clinic->slug }}/panel"><span class="brand-symbol">v</span>veteri<span>soft</span></a><div class="clinic-tag">{{ $clinic->name }}</div>
+<aside class="sidebar"><a class="brand" href="/{{ $clinic->slug }}/panel"><img class="brand-image" src="{{ asset('assets/brand-logo.png') }}" alt="Veterisoft"></a><div class="clinic-tag">{{ $clinic->name }}</div>
 <nav aria-label="Navegación de la clínica">
 @php($u=auth()->user())
 <a href="/{{ $clinic->slug }}/panel" class="{{ request()->is('*/panel')?'selected':'' }}">◫ <span>Resumen</span></a>
@@ -17,7 +17,7 @@
 @if($u->hasRole('admin'))<div class="nav-caption">ADMINISTRACIÓN</div><a href="/{{ $clinic->slug }}/usuarios">◎ <span>Equipo y horarios</span></a><a href="/{{ $clinic->slug }}/configuracion">⚙ <span>Configuración</span></a><a href="/{{ $clinic->slug }}/suscripcion">◇ <span>Mi suscripción</span></a>@endif
 </nav><div class="sidebar-bottom"><strong>{{ $u->name }}</strong><span>{{ implode(' · ',array_map(fn($role)=>['admin'=>'Administrador','doctor'=>'Médico','assistant'=>'Asistente','technician'=>'Técnico','laboratorist'=>'Laboratorista'][$role]??$role,$u->roles)) }}</span><a href="/{{ $clinic->slug }}/clave">Cambiar contraseña</a><form method="post" action="/{{ $clinic->slug }}/salir">@csrf<button class="text-button">Cerrar sesión</button></form></div></aside>
 @else
-<header class="public-header"><a class="brand" href="/"><span class="brand-symbol">v</span>veteri<span>soft</span></a><nav><a href="/#funciones">Funciones</a><a href="/#planes">Planes</a><a class="button small" href="/contratar">Comenzar</a></nav></header>
+<header class="public-header"><a class="brand" href="/"><img class="brand-image" src="{{ asset('assets/brand-logo.png') }}" alt="Veterisoft"></a><nav><a href="/#funciones">Funciones</a><a href="/#planes">Planes</a><a class="button small" href="/contratar">Comenzar</a></nav></header>
 @endif
 <main class="{{ $staff?'workspace':'public-main' }}">
 @if($staff)<header class="topbar"><span class="eyebrow">TU CLÍNICA, CONECTADA</span><span class="topbar-date">{{ now('America/Santiago')->translatedFormat('d M Y') }}</span></header>@endif

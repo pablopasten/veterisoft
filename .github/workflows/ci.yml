@@ -8,8 +8,19 @@ permissions:
   contents: read
 jobs:
   php:
+    strategy:
+      matrix:
+        database: [sqlite, mysql]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testing
+          MYSQL_DATABASE: veterisoft_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -ptesting" --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -29,6 +40,11 @@ jobs:
       - name: Ejecutar pruebas
         env:
           APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          DB_CONNECTION: ${{ matrix.database }}
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: ${{ matrix.database == 'mysql' && 'veterisoft_test' || ':memory:' }}
+          DB_USERNAME: root
+          DB_PASSWORD: testing
         run: vendor/bin/phpunit
       - name: Compilar vistas y revisar rutas
         env:
@@ -39,6 +55,6 @@ jobs:
       - name: Guardar dependencias resueltas
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: composer-lock
+          name: composer-lock-${{ matrix.database }}
           path: composer.lock
           retention-days: 7
