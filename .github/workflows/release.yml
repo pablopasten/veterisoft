@@ -1,0 +1,60 @@
+name: Instalar Veterisoft
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['deploy/enable-release.txt']
+permissions:
+  contents: read
+concurrency:
+  group: hosting-production
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_sqlite, pdo_mysql, intl, gd, zip
+          tools: composer:v2
+          coverage: none
+      - name: Preparar y verificar aplicación
+        env:
+          APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: |
+          mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+          composer install --no-interaction --prefer-dist
+          vendor/bin/phpunit
+          php artisan view:cache
+          php artisan route:cache
+      - name: Preparar paquete de producción
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          python3 scripts/build_hosting.py
+      - name: Preparar acceso de administración
+        env:
+          PLATFORM_PASSWORD: ${{ secrets.PLATFORM_PASSWORD }}
+        run: |
+          php -r '$p=getenv("PLATFORM_PASSWORD"); if ($p) { if (strlen($p)<12) { fwrite(STDERR,"PLATFORM_PASSWORD debe tener al menos 12 caracteres.\n"); exit(1); } $h=password_hash($p,PASSWORD_BCRYPT); echo "::add-mask::".$h."\n"; file_put_contents(getenv("GITHUB_ENV"),"PLATFORM_PASSWORD_HASH=".$h."\n",FILE_APPEND); }'
+      - name: Instalar por FTPS y HTTPS
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          PLATFORM_EMAIL: ${{ secrets.PLATFORM_EMAIL }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM_ADDRESS: ${{ secrets.MAIL_FROM_ADDRESS }}
+          FLOW_API_KEY: ${{ secrets.FLOW_API_KEY }}
+          FLOW_SECRET_KEY: ${{ secrets.FLOW_SECRET_KEY }}
+        run: python3 scripts/hosting_release.py

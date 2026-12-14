@@ -30,3 +30,15 @@ jobs:
         env:
           APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
         run: vendor/bin/phpunit
+      - name: Compilar vistas y revisar rutas
+        env:
+          APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: |
+          php artisan view:cache
+          php artisan route:list --except-vendor
+      - name: Guardar dependencias resueltas
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: composer-lock
+          path: composer.lock
+          retention-days: 7

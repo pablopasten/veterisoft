@@ -8,6 +8,12 @@ Route::post('/flow/confirmacion',[BillingController::class,'confirm'])->middlewa
 Route::match(['get','post'],'/flow/retorno',[BillingController::class,'returned']);
 Route::get('/privacidad',fn()=>view('privacy'));
 Route::get('/terminos',fn()=>view('terms'));
+Route::get('/admin/ingresar',[\App\Http\Controllers\PlatformController::class,'login']);
+Route::post('/admin/ingresar',[\App\Http\Controllers\PlatformController::class,'authenticate'])->middleware('throttle:5,1');
+Route::get('/admin',[\App\Http\Controllers\PlatformController::class,'index']);
+Route::post('/admin/salir',[\App\Http\Controllers\PlatformController::class,'logout']);
+Route::post('/admin/planes/{id}',[\App\Http\Controllers\PlatformController::class,'savePlan'])->whereNumber('id');
+Route::post('/admin/clinicas',[\App\Http\Controllers\PlatformController::class,'provision']);
 
 Route::prefix('{clinic}')->middleware('clinic')->group(function(){
     Route::get('/',[PortalController::class,'index']);
