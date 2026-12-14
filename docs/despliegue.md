@@ -1,44 +1,22 @@
-# Hosting FTPS
+# Despliegue de Veterisoft
 
-## Configuración en GitHub
+Instalación inicial completada y comprobada en https://veterisoft.cl el 14 de diciembre de 2026 (UTC).
 
-En Settings → Secrets and variables → Actions:
+- **Instalar Veterisoft** prueba PHP, construye dependencias de producción y despliega el paquete por FTPS + instalador HTTPS temporal. Mantiene APP_KEY y los archivos de usuarios.
+- **Hosting FTPS** solo comprueba conexión, certificado, autenticación y canal de datos; no despliega archivos.
+- **Verificar sitio publicado** comprueba landing, planes, ausencia de desbordamiento en escritorio/móvil, protección HTTP 403 de _app/.env e inicio/cierre de sesión del operador. No captura pantallas privadas ni credenciales.
 
-| Tipo | Nombre | Valor |
-|---|---|---|
-| Repository secret | FTP_USERNAME | veterisoft@veterisoft.cl |
-| Repository secret | FTP_PASSWORD | Contraseña de esa cuenta FTP |
+Servidor FTPS: s480.v2nets.com:21. Raíz de la cuenta: /, restringida al sitio.
+Secretos FTP_USERNAME y FTP_PASSWORD; no se necesita variable de ruta.
 
-La cuenta FTP está restringida a la carpeta de Veterisoft. El workflow usa / como
-destino dentro de esa cuenta; no hace falta configurar variables de ruta.
+La aplicación y los datos privados están en _app, denegado por Apache. El instalador verifica la protección por HTTPS antes de enviar configuración y se elimina al terminar.
 
-## Prueba de conexión
+Cron detectado:
 
-Actions → Hosting FTPS → Run workflow → main → comprobar.
+```sh
+/opt/cpanel/ea-php83/root/usr/bin/php /home/kveocl/veterisoft.cl/_app/artisan schedule:run
+```
 
-Esta operación verifica autenticación, certificado TLS, carpeta y canal de datos
-pasivo. No sube, modifica ni elimina archivos. El certificado debe ser válido para
-ftp.kveo.cl; no se desactiva su validación.
+Configurar cada minuto en cPanel. No se ha configurado automáticamente esa tarea.
 
-## Subida de aplicación
-
-La opción desplegar requiere un paquete preparado en dist/hosting.
-Actualmente no existe: la aplicación todavía no está implementada.
-El flujo se detiene antes de conectarse si no encuentra un paquete válido.
-Cuando exista la aplicación, su proceso de construcción deberá generar ese directorio
-antes del paso FTPS, incluyendo las dependencias de producción si son necesarias.
-
-El paquete se copia a FTPS_REMOTE_DIR. Se sobrescriben archivos del mismo nombre,
-sin eliminar archivos remotos. No se permite incluir archivos .env, datos de usuarios,
-respaldos, claves SSH ni enlaces simbólicos. Las subidas no son atómicas: no ejecutar
-contra una aplicación con tráfico sin un procedimiento de mantenimiento y recuperación.
-
-Las credenciales de base de datos, Flow y correo se configuran fuera del repositorio.
-Las migraciones y tareas cron se configuran por separado; FTPS solo transfiere archivos.
-La estructura final debe mantener código privado, configuración y archivos clínicos
-fuera de la raíz pública.
-
-## Estado
-
-Automatización preparada; conexión real pendiente de secretos y confirmación de ruta.
-No se ha desplegado Veterisoft. Las ejecuciones son manuales, desde main.
+Correo pendiente por decisión del propietario; Flow y contratación real deshabilitados. Ver [puesta en marcha](puesta-en-marcha.md) para configuración SMTP, Flow, respaldos y revisión legal pendiente antes de operación comercial.
