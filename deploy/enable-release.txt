@@ -3,3 +3,4 @@ Los cobros reales y el correo permanecen deshabilitados hasta su configuración.
 2026-12-14 · Preparar administración general y tablas de la aplicación.
 2026-12-14 · Contraseña administrativa actualizada; verificar accesos y completar instalación.
 2026-12-14 · Diagnóstico por etapas de la transferencia FTPS y HTTPS.
+2026-12-14 · Corregir nombre local del diagnóstico antes de la conexión.

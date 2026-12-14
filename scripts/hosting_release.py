@@ -111,9 +111,9 @@ def main():
             except urllib.error.HTTPError as error:
                 try: detail=json.loads(error.read())
                 except (json.JSONDecodeError,UnicodeDecodeError): detail={}
-                stage=detail.get('stage','unknown')
-                if stage not in {'zip_extension','package_verification','extract','bootstrap','migrate','db:seed','view:cache','route:cache','activate'}: stage='unknown'
-                raise ValueError('El hosting detuvo la instalación en la etapa '+stage+'.') from None
+                install_stage=detail.get('stage','unknown')
+                if install_stage not in {'zip_extension','package_verification','extract','bootstrap','migrate','db:seed','view:cache','route:cache','activate'}: install_stage='unknown'
+                raise ValueError('El hosting detuvo la instalación en la etapa '+install_stage+'.') from None
             if result.get('status')!='installed': raise ValueError('El hosting no confirmó la instalación.')
             print('Aplicación instalada y migraciones ejecutadas. PHP '+result['php'],flush=True)
             if result.get('php_cli'):
