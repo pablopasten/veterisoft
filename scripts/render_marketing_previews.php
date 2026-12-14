@@ -49,4 +49,10 @@ $render('portal','portal.pets',['tutor'=>$object(['name'=>'Andrea Ejemplo']), 'p
     $object(['id'=>1,'name'=>'Milo','species'=>'Canino','breed'=>'Mestizo']),
     $object(['id'=>2,'name'=>'Nina','species'=>'Felino','breed'=>'Doméstico']),
 ])],false);
+$previewPlans=collect([
+    ['slug'=>'clinica','name'=>'Clínica','monthly_price'=>19990,'limits'=>['doctor'=>3,'assistant'=>1,'technician'=>1,'laboratorist'=>0],'storage_mb'=>2048,'laboratory'=>false],
+    ['slug'=>'plus','name'=>'Clínica Plus','monthly_price'=>34990,'limits'=>['doctor'=>6,'assistant'=>2,'technician'=>3,'laboratorist'=>0],'storage_mb'=>5120,'laboratory'=>false],
+    ['slug'=>'integral','name'=>'Clínica Integral','monthly_price'=>59990,'limits'=>['doctor'=>12,'assistant'=>4,'technician'=>6,'laboratorist'=>2],'storage_mb'=>10240,'laboratory'=>true],
+])->map(function($attributes,$index){$plan=new Plan($attributes);$plan->id=$index+1;return $plan;});
+$render('home','landing',['plans'=>$previewPlans],false);
 echo "Vistas reales renderizadas con datos ficticios, sin escribir registros.\n";

@@ -28,10 +28,24 @@ const server=http.createServer((request,response)=>{
       await page.screenshot({path:path.join(imageRoot,name+'.jpg'),type:'jpeg',quality:86});
       await page.close();
     }
+    for(const width of [390,414,768,1440]){
+      const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+      const errors=[];page.on('pageerror',error=>errors.push(error.message));
+      await page.goto('http://127.0.0.1:8791/assets/previews/home.html',{waitUntil:'networkidle'});
+      assert.equal(await page.locator('h1').count(),1);
+      for(const id of ['hospital','tutores','resumen']){
+        await page.locator('#tab-'+id).click();assert.equal(await page.locator('#view-'+id).isVisible(),true);
+      }
+      await page.locator('.comparison-scroll').evaluate(element=>{element.scrollLeft=element.scrollWidth;});
+      const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+      assert.ok(layout.document<=layout.viewport+2,JSON.stringify(layout));
+      assert.deepEqual(errors,[]);await page.close();
+    }
+    console.log('Home comprobado sin desborde en 390, 414, 768 y 1440 px.');
     console.log('Cuatro capturas generadas desde vistas reales con datos ficticios.');
   }finally{
     await browser.close();
-    for(const name of ['dashboard','hospital','portal'])fs.rmSync(path.join(imageRoot,name+'.html'),{force:true});
+    for(const name of ['dashboard','hospital','portal','home'])fs.rmSync(path.join(imageRoot,name+'.html'),{force:true});
     await new Promise(resolve=>server.close(resolve));
   }
 })().catch(error=>{console.error(error);process.exitCode=1;server.close();});

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title','Veterisoft') · Veterisoft</title><link rel="stylesheet" href="{{ asset('assets/app.css').'?v=20261214-home3' }}"><script src="{{ asset('assets/app.js').'?v=20261214-home3' }}" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title','Veterisoft') · Veterisoft</title><link rel="stylesheet" href="{{ asset('assets/app.css').'?v=20261214-home4' }}"><script src="{{ asset('assets/app.js').'?v=20261214-home4' }}" defer></script></head>
 <body>
 @php($staff = isset($clinic) && auth()->check() && auth()->user()->clinic_id===$clinic->id)
 @if($staff)
