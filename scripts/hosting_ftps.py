@@ -33,21 +33,25 @@ def main():
     user = os.environ.get("FTPS_USERNAME", "")
     password = os.environ.get("FTPS_PASSWORD", "")
     if not user or not password:
-        raise ValueError("Configura los secretos FTPS_USERNAME y FTPS_PASSWORD.")
+        raise ValueError("Configura los secretos FTP_USERNAME y FTP_PASSWORD.")
     target = os.environ.get("FTPS_REMOTE_DIR", "")
     if not target or any(c in target for c in "\r\n") or ".." in target.split("/"):
         raise ValueError("Configura FTPS_REMOTE_DIR con una ruta válida dentro de la cuenta FTP.")
     # Validar todo el paquete antes de abrir una conexión o escribir archivos.
     files = package_files(Path("dist/hosting")) if operation == "desplegar" else []
     with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
-        ftp.connect(os.environ.get("FTPS_HOST", "ftp.kveo.cl"),
+        ftp.connect(os.environ.get("FTPS_HOST", "s480.v2nets.com"),
                     int(os.environ.get("FTPS_PORT", "21")))
+        ftp.auth()
+        print('Certificado TLS verificado. Iniciando autenticación.', flush=True)
         ftp.login(user, password)
+        print('Autenticación correcta. Comprobando carpeta y canal de datos.', flush=True)
         ftp.prot_p()
         ftp.set_pasv(True)
         ftp.cwd(target)
         base = ftp.pwd()
         # NLST comprueba también la conexión de datos cifrada en modo pasivo.
+        print('Carpeta accesible. Comprobando listado por canal cifrado.', flush=True)
         ftp.nlst()
         print("Conexión FTPS, autenticación y canal de datos comprobados.")
         for local, rel in files:
@@ -71,6 +75,10 @@ if __name__ == "__main__":
         main()
     except ValueError as error:
         print(str(error), file=sys.stderr)
+        sys.exit(1)
+    except ftplib.error_perm as error:
+        code = str(error)[:3]
+        print(f'FTP rechazó la operación (código {code if code.isdigit() else "desconocido"}).', file=sys.stderr)
         sys.exit(1)
     except Exception as error:
         # Evitar volcar respuestas del servidor o datos de autenticación en los logs.
