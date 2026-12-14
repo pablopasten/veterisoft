@@ -6,8 +6,8 @@ En Settings → Secrets and variables → Actions:
 
 | Tipo | Nombre | Valor |
 |---|---|---|
-| Repository secret | FTPS_USERNAME | veterisoft@veterisoft.cl |
-| Repository secret | FTPS_PASSWORD | Contraseña de esa cuenta FTP |
+| Repository secret | FTP_USERNAME | veterisoft@veterisoft.cl |
+| Repository secret | FTP_PASSWORD | Contraseña de esa cuenta FTP |
 
 La cuenta FTP está restringida a la carpeta de Veterisoft. El workflow usa / como
 destino dentro de esa cuenta; no hace falta configurar variables de ruta.
