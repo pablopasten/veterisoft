@@ -2,7 +2,7 @@ name: Hosting FTPS
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/hosting-ftps.yml']
+    paths: ['.github/workflows/hosting-ftps.yml', 'scripts/hosting_ftps.py']
   workflow_dispatch:
     inputs:
       operation:
