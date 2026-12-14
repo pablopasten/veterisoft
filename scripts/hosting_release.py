@@ -11,6 +11,13 @@ import ssl
 import urllib.error
 import urllib.request
 
+CURRENT_STAGE='preflight'
+
+def stage(label):
+    global CURRENT_STAGE
+    CURRENT_STAGE=label
+    print('Etapa: '+label,flush=True)
+
 
 def upload(ftp, path, data):
     ftp.storbinary('STOR '+path,io.BytesIO(data))
@@ -37,19 +44,27 @@ def main():
     installer='vs-deploy-'+secrets.token_hex(12)+'.php'
     site='https://veterisoft.cl'
     with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=60) as ftp:
-        ftp.connect('s480.v2nets.com',21);ftp.login(user,password);ftp.prot_p();ftp.cwd('/')
+        stage('conectar FTPS')
+        ftp.connect('s480.v2nets.com',21)
+        stage('autenticar FTPS')
+        ftp.login(user,password);ftp.prot_p();ftp.cwd('/')
+        stage('crear carpeta privada')
         try: ftp.cwd('_app')
         except ftplib.error_perm:
             ftp.mkd('_app');ftp.cwd('_app')
+        stage('subir protección privada')
         upload(ftp,'.htaccess',b'Require all denied\n')
+        stage('subir prueba de protección')
         upload(ftp,'protection-check.txt',b'private-directory-protection-check')
         # Refuse to upload any credentials unless the web server denies access.
+        stage('verificar HTTPS y bloqueo privado')
         try:
             urllib.request.urlopen(site+'/_app/protection-check.txt',timeout=20)
         except urllib.error.HTTPError as error:
             if error.code!=403: raise ValueError('No se confirmó la protección de la carpeta privada.')
         else: raise ValueError('La carpeta privada es accesible: instalación detenida.')
         print('HTTPS y protección de la carpeta privada verificados.',flush=True)
+        stage('leer configuración existente')
         existing=io.BytesIO()
         try: ftp.retrbinary('RETR .env',existing.write)
         except ftplib.error_perm as error:
@@ -79,12 +94,16 @@ def main():
         # Include optional previous keys that were not supplied by this run.
         for key in preserve:
             if key not in values and key in old: lines.append(key+'='+old[key])
+        stage('configurar aplicación')
         upload(ftp,'.env',('\n'.join(lines)+'\n').encode())
-        upload(ftp,'.deploy-token',token_hash.encode());upload(ftp,'release.zip',archive)
+        upload(ftp,'.deploy-token',token_hash.encode())
+        stage('subir paquete de aplicación')
+        upload(ftp,'release.zip',archive)
         ftp.cwd('/')
         script=(root/'scripts/install_hosting.php').read_text().replace('__DEPLOY_TOKEN_HASH__',token_hash).replace('__ZIP_SHA256__',hashlib.sha256(archive).hexdigest())
         upload(ftp,installer,script.encode())
         try:
+            stage('ejecutar instalación HTTPS')
             request=urllib.request.Request(site+'/'+installer,data=b'',headers={'X-Veterisoft-Deploy':token},method='POST')
             try:
                 with urllib.request.urlopen(request,timeout=240) as response:
@@ -118,4 +137,4 @@ if __name__=='__main__':
         print(str(error));raise SystemExit(1)
     except Exception as error:
         # Do not print bodies, SQL, URLs with credentials, or raw server responses.
-        print('Falló la instalación ('+type(error).__name__+'). Revisar el diagnóstico del hosting.');raise SystemExit(1)
+        print('Falló la instalación en '+CURRENT_STAGE+' ('+type(error).__name__+').');raise SystemExit(1)
