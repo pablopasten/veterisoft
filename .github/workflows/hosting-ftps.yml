@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Comprobar o desplegar por FTPS
         env:
-          FTPS_HOST: ftp.kveo.cl
+          FTPS_HOST: ftp.veterisoft.cl
           FTPS_PORT: '21'
           FTPS_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTPS_PASSWORD: ${{ secrets.FTP_PASSWORD }}
