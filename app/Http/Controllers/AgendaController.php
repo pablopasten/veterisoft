@@ -1,0 +1,38 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{Appointment,Pet,User,Service};
+use App\Services\{AgendaService,Audit};
+use Illuminate\Http\Request;
+
+class AgendaController extends Controller
+{
+    public function index(Request $r) {
+        $this->allow($r,'admin','doctor','assistant','technician');
+        $d=$r->validate(['date'=>'nullable|date_format:Y-m-d']); $date=$d['date']??now(config('veterisoft.timezone'))->toDateString();
+        $start=\Carbon\CarbonImmutable::parse($date,config('veterisoft.timezone'))->startOfDay()->utc();
+        return view('agenda',['appointments'=>Appointment::whereBetween('starts_at',[$start,$start->addDay()->subSecond()])->orderBy('starts_at')->get(),
+            'doctors'=>User::where('clinic_id',$this->clinic()->id)->where('active',true)->get()->filter(fn($u)=>$u->hasRole('doctor')),
+            'services'=>Service::all(),'date'=>$date]);
+    }
+    public function slots(Request $r,AgendaService $service) {
+        $r->validate(['doctor_id'=>'required|integer','service_id'=>'required|integer','date'=>'required|date_format:Y-m-d']);
+        abort_if($this->clinic()->accessState()==='suspended',423);
+        $doctor=User::where('clinic_id',$this->clinic()->id)->findOrFail($r->integer('doctor_id'));
+        $type=Service::findOrFail($r->integer('service_id'));
+        if(!$r->user() || $r->user()->clinic_id!==$this->clinic()->id) abort_unless($type->public,404);
+        return response()->json($service->slots($doctor,$type,$r->string('date')->toString()));
+    }
+    public function book(Request $r,AgendaService $service) {
+        $this->allow($r,'admin','doctor','assistant');
+        $d=$r->validate(['pet_id'=>'required|integer','doctor_id'=>'required|integer','service_id'=>'required|integer','starts_at'=>'required|date','reason'=>'nullable|string|max:1000']);
+        $a=$service->book($d['pet_id'],$d['doctor_id'],$d['service_id'],$d['starts_at'],$d['reason']??null);
+        return $this->done('Cita registrada.');
+    }
+    public function state(Request $r,string $clinic,int $id) {
+        $this->allow($r,'admin','doctor','assistant');
+        $d=$r->validate(['status'=>'required|in:confirmed,cancelled,no_show']);
+        $a=Appointment::findOrFail($id);
+        abort_if($a->status==='attended',422,'Una atención realizada no se puede cancelar.');
+        $a->update($d); Audit::record('appointment.status','appointments',$id,$d); return $this->done();
+    }
+}

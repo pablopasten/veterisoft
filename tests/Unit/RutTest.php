@@ -1,7 +1,7 @@
 <?php
 namespace Tests\Unit;
 use App\Support\Rut;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 class RutTest extends TestCase
 {
     public function test_normalizes_and_verifies_check_digit(): void {
