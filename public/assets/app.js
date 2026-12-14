@@ -47,3 +47,36 @@ document.querySelectorAll('[data-clinic-registration]').forEach(form=>{
   };
   name.addEventListener('input',show);address.addEventListener('input',show);show();
 });
+
+// Home: keyboard-accessible product views and progressive scroll reveals.
+document.querySelectorAll('[data-product-showcase]').forEach(showcase=>{
+  const tabs=[...showcase.querySelectorAll('[role=tab]')];
+  const select=tab=>{
+    tabs.forEach(item=>{
+      const active=item===tab;
+      item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden=!active;
+    });
+  };
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>select(tab));
+    tab.addEventListener('keydown',event=>{
+      let next;
+      if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+      if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;
+      if(event.key==='Home')next=0;
+      if(event.key==='End')next=tabs.length-1;
+      if(next!==undefined){event.preventDefault();select(tabs[next]);tabs[next].focus();}
+    });
+  });
+});
+if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const home=document.querySelector('.landing-home');
+  if(home){
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+    }),{threshold:0.08});
+    home.querySelectorAll('[data-reveal]').forEach(element=>observer.observe(element));
+    home.classList.add('reveal-ready');
+  }
+}

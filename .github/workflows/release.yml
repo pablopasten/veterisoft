@@ -34,6 +34,19 @@ jobs:
           php artisan view:cache
           php artisan route:cache
           python3 -m unittest discover -s tests/deployment
+      - name: Generar capturas públicas de la plataforma
+        env:
+          APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          APP_URL: http://127.0.0.1:8791
+          SESSION_DRIVER: file
+          CACHE_STORE: array
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          php scripts/render_marketing_previews.php
+          npm install --prefix "$RUNNER_TEMP/vs-marketing" playwright@1.66.0 --no-audit --no-fund
+          "$RUNNER_TEMP/vs-marketing/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/vs-marketing/node_modules" node scripts/capture_marketing_previews.cjs
       - name: Preparar paquete de producción
         run: |
           composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader

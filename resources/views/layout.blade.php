@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title','Veterisoft') · Veterisoft</title><link rel="stylesheet" href="{{ asset('assets/app.css') }}"><script src="{{ asset('assets/app.js') }}" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title','Veterisoft') · Veterisoft</title><link rel="stylesheet" href="{{ asset('assets/app.css').'?v=20261214-home2' }}"><script src="{{ asset('assets/app.js').'?v=20261214-home2' }}" defer></script></head>
 <body>
 @php($staff = isset($clinic) && auth()->check() && auth()->user()->clinic_id===$clinic->id)
 @if($staff)
@@ -17,7 +17,7 @@
 @if($u->hasRole('admin'))<div class="nav-caption">ADMINISTRACIÓN</div><a href="/{{ $clinic->slug }}/usuarios">◎ <span>Equipo y horarios</span></a><a href="/{{ $clinic->slug }}/configuracion">⚙ <span>Configuración</span></a><a href="/{{ $clinic->slug }}/suscripcion">◇ <span>Mi suscripción</span></a>@endif
 </nav><div class="sidebar-bottom"><strong>{{ $u->name }}</strong><span>{{ implode(' · ',array_map(fn($role)=>['admin'=>'Administrador','doctor'=>'Médico','assistant'=>'Asistente','technician'=>'Técnico','laboratorist'=>'Laboratorista'][$role]??$role,$u->roles)) }}</span><a href="/{{ $clinic->slug }}/clave">Cambiar contraseña</a><form method="post" action="/{{ $clinic->slug }}/salir">@csrf<button class="text-button">Cerrar sesión</button></form></div></aside>
 @else
-<header class="public-header"><a class="brand" href="/"><img class="brand-image" src="{{ asset('assets/brand-logo.png') }}" alt="Veterisoft"></a><nav><a href="/#funciones">Funciones</a><a href="/#planes">Planes</a><a class="button small" href="/contratar">Comenzar</a></nav></header>
+<header class="public-header"><a class="brand" href="/"><img class="brand-image" src="{{ asset('assets/brand-logo.png') }}" alt="Veterisoft"></a><nav aria-label="Navegación principal"><a class="home-nav-extra" href="/#beneficios">Beneficios</a><a href="/#plataforma">La plataforma</a><a href="/#funciones">Funciones</a><a href="/#planes">Planes</a><a class="button small" href="/contratar">Comenzar</a></nav></header>
 @endif
 <main class="{{ $staff?'workspace':'public-main' }}">
 @if($staff)<header class="topbar"><span class="eyebrow">TU CLÍNICA, CONECTADA</span><details class="mobile-user"><summary>Mi cuenta</summary><a href="/{{ $clinic->slug }}/clave">Cambiar contraseña</a><form method="post" action="/{{ $clinic->slug }}/salir">@csrf<button class="text-button">Cerrar sesión</button></form></details><span class="topbar-date">{{ now('America/Santiago')->translatedFormat('d M Y') }}</span></header>@endif

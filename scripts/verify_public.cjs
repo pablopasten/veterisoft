@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
   const browser=await chromium.launch({headless:true});
   try{
     for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
-      const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+      const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
       const errors=[];page.on('pageerror',error=>errors.push(error.name));
       const response=await page.goto('https://veterisoft.cl/',{waitUntil:'networkidle'});
       console.log('Página pública: '+response.status()+' · '+await page.title()+' · '+page.url());
@@ -14,6 +14,26 @@ const assert=require('node:assert/strict');
       assert.equal(response.status(),200);
       assert.equal(await page.locator('h1').count(),1,'Debe mostrarse el contenido de la landing');
       assert.equal(await page.locator('.plan').count(),3);
+      assert.equal(await page.locator('.benefit-grid article').count(),4);
+      assert.ok(await page.locator('.comparison-table tbody tr').count()>35);
+      for(const tab of ['tab-hospital','tab-tutores','tab-resumen']){
+        await page.locator('#'+tab).click();
+        const panel=page.locator('#'+await page.locator('#'+tab).getAttribute('aria-controls'));
+        await panel.waitFor({state:'visible'});
+        assert.equal(await page.locator('[role=tabpanel]:visible').count(),1);
+      }
+      await page.locator('#tab-resumen').focus();await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#tab-hospital').getAttribute('aria-selected'),'true');
+      await page.keyboard.press('Home');
+      assert.equal(await page.locator('#tab-resumen').getAttribute('aria-selected'),'true');
+      for(const src of await page.locator('.home-hero-stage img, .showcase-panel img').evaluateAll(images=>[...new Set(images.map(img=>img.src))])){
+        const image=await page.request.get(src);assert.equal(image.status(),200,'Falta una captura pública');
+        assert.ok(image.headers()['content-type'].startsWith('image/'));
+      }
+      await page.locator('.comparison-scroll').evaluate(element=>{element.scrollLeft=element.scrollWidth;});
+      assert.equal(await page.locator('html').evaluate(e=>e.scrollWidth>innerWidth+2),false);
+      await page.locator('.comparison-scroll').evaluate(element=>{element.scrollLeft=0;});
+      await page.evaluate(()=>window.scrollTo(0,0));
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
       await page.screenshot({path:'screenshots/landing-'+name+'.png',fullPage:true});
       assert.equal(overflow,false,'La landing desborda horizontalmente en '+name);
